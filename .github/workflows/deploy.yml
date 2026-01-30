@@ -1,0 +1,48 @@
+name: Deploy MkDocs to GitHub Pages
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+    branches:
+      - master
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+      with:
+        fetch-depth: 0  # Полная история для правильной работы плагинов
+        
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.x'
+        
+    - name: Install dependencies
+      run: |
+        pip install "click<8.3.0"
+        pip install mkdocs-material
+        pip install mkdocs-awesome-pages-plugin
+        pip install mkdocs-mermaid2-plugin  # если нужны диаграммы
+        # другие плагины
+        
+    - name: Build site
+      run: mkdocs build --strict
+      
+    - name: Deploy to GitHub Pages
+      # Только для пуша в master/main, не для PR
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./site  # папка с собранным сайтом
+        publish_branch: gh-pages  # ветка для GitHub Pages
+        # Для кастомного домена:
+        # cname: docs.example.com

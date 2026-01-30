@@ -1,0 +1,8 @@
+site_name: My Docs
+site_url: https://ma-lexander.github.io/mkdocs-test-malyshevaa/
+theme: material
+plugins: 
+  - search
+  - awesome-pages
+  - mermaid2
+
